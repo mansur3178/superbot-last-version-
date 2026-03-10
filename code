@@ -1,0 +1,67 @@
+import telebot
+import json
+
+TOKEN = '8593421301:AAH2MagEZ9rBw11f4AMYjs_TfqNNfAvW3WQ'  
+bot = telebot.TeleBot(TOKEN)
+
+file_notes = "notes.json"
+a = [] 
+
+@bot.message_handler(commands=['start'])
+def start(message):
+    bot.send_message(message.chat.id, "Привет! Я бот.\n"
+                                      "/add - добавить заметку\n"
+                                      "/notes - показать заметки\n"
+                                      "/clear - удалить все заметки")
+
+@bot.message_handler(commands=['add'])
+def add(message):
+    a.append(message.chat.id)
+    bot.send_message(message.chat.id, "Введите заметку")
+
+@bot.message_handler(commands=['notes'])
+def show_notes(message):
+    with open(file_notes, "r") as file:
+        notes = json.load(file)
+
+    user = str(message.chat.id)
+    if user in notes and len(notes[user]) > 0:
+        text = ''
+        for i in notes[user]:
+            text += i + "\n"
+        bot.send_message(message.chat.id, text)
+    else:
+        bot.send_message(message.chat.id, "Заметок нет")
+
+@bot.message_handler(commands=['clear'])
+def clear(message):
+    with open(file_notes, "r") as file:
+        data = json.load(file)
+
+    user = str(message.chat.id)
+    data[user] = []
+
+    with open(file_notes, "w") as file:
+        json.dump(data, file)
+
+    bot.send_message(message.chat.id, "Все заметки удалены")
+
+@bot.message_handler()
+def text(message):
+    if message.chat.id in a:
+        with open(file_notes, "r") as file:
+            data = json.load(file)
+
+        user = str(message.chat.id)
+        if user not in data:
+            data[user] = []
+
+        data[user].append(message.text)
+
+        with open(file_notes, "w") as file:
+            json.dump(data, file)
+
+        bot.send_message(message.chat.id, "Заметка сохранена")
+        a.remove(message.chat.id)
+
+bot.polling()
