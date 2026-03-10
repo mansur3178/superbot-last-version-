@@ -1,7 +1,7 @@
 import telebot
 import json
 
-TOKEN = '8593421301:AAH2MagEZ9rBw11f4AMYjs_TfqNNfAvW3WQ'  
+TOKEN = ''  
 bot = telebot.TeleBot(TOKEN)
 
 file_notes = "notes.json"
